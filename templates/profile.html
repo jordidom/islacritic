@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container section">
+  <div class="profile-hero">
+    {% if profile_user.avatar %}
+      <img src="/{{ profile_user.avatar }}" alt="{{ profile_user.username }}" class="profile-avatar-image">
+    {% else %}
+      <div class="profile-avatar">
+        {{ profile_user.username[0]|upper }}
+      </div>
+    {% endif %}
+
+    <div>
+      <h1 class="profile-name">{{ profile_user.username }}</h1>
+      <p class="profile-meta">Miembro desde {{ profile_user.created_at.strftime('%d/%m/%Y') }}</p>
+      {% if profile_user.bio %}
+        <p class="profile-bio">{{ profile_user.bio }}</p>
+      {% endif %}
+
+      {% if session.get('username') == profile_user.username %}
+        <a href="{{ url_for('edit_profile') }}" class="btn btn-primary">Editar perfil</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="profile-grid">
+    <div class="profile-panel">
+      <div class="section-head small-head">
+        <h2>Sus reseñas</h2>
+      </div>
+
+      {% for review in reviews %}
+      <article class="profile-review">
+        <div class="profile-review-top">
+          <a href="{{ url_for('item_detail', item_id=review.item_id) }}"><strong>{{ review.title }}</strong></a>
+          <span class="mini-badge">{{ review.category|capitalize }}</span>
+        </div>
+
+        <div class="stars small">
+          {% for i in range(1, 6) %}
+            <span class="{% if review.rating >= i %}filled{% endif %}">★</span>
+          {% endfor %}
+        </div>
+
+        <p>{{ review.comment or 'Sin comentario.' }}</p>
+        <small>❤️ {{ review.likes_count }} likes</small>
+      </article>
+      {% else %}
+      <p>Este usuario todavía no ha publicado reseñas.</p>
+      {% endfor %}
+    </div>
+
+    <div class="profile-panel">
+      <div class="section-head small-head">
+        <h2>Favoritos</h2>
+      </div>
+
+      <div class="favorites-list">
+        {% for fav in favorites %}
+        <a class="favorite-card" href="{{ url_for('item_detail', item_id=fav.id) }}">
+          {% if fav.cover_image %}
+            <img src="/{{ fav.cover_image }}" alt="{{ fav.title }}">
+          {% else %}
+            <div class="favorite-fallback">IslaCritic</div>
+          {% endif %}
+          <div>
+            <strong>{{ fav.title }}</strong>
+            <p>{{ fav.category|capitalize }}{% if fav.genre_name %} · {{ fav.genre_name }}{% endif %}</p>
+          </div>
+        </a>
+        {% else %}
+        <p>Este usuario no tiene favoritos todavía.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

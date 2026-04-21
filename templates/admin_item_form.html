@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card admin-card">
+    <h2>{% if item %}Editar contenido{% else %}Añadir contenido{% endif %}</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+      <input type="text" name="title" placeholder="Título" required value="{{ item.title if item else '' }}">
+
+      <select name="category" required>
+        <option value="">Selecciona categoría</option>
+        <option value="pelicula" {% if item and item.category == 'pelicula' %}selected{% endif %}>Película</option>
+        <option value="libro" {% if item and item.category == 'libro' %}selected{% endif %}>Libro</option>
+        <option value="serie" {% if item and item.category == 'serie' %}selected{% endif %}>Serie</option>
+      </select>
+
+      <select name="genre_id">
+        <option value="">Selecciona género</option>
+        {% for genre in genres %}
+          <option value="{{ genre.id }}" {% if item and item.genre_id == genre.id %}selected{% endif %}>{{ genre.name }}</option>
+        {% endfor %}
+      </select>
+
+      <input type="text" name="author_director" placeholder="Autor o director" value="{{ item.author_director if item else '' }}">
+      <input type="number" name="year_release" placeholder="Año" value="{{ item.year_release if item else '' }}">
+      <textarea name="description" rows="6" placeholder="Descripción">{{ item.description if item else '' }}</textarea>
+
+      <label class="upload-label">Subir portada</label>
+      <input type="file" name="cover_image" accept=".png,.jpg,.jpeg,.webp,.gif">
+
+      {% if item and item.cover_image %}
+        <img src="/{{ item.cover_image }}" alt="{{ item.title }}" class="admin-preview">
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary w-full">
+        {% if item %}Guardar cambios{% else %}Guardar contenido{% endif %}
+      </button>
+    </form>
+  </div>
+</section>
+{% endblock %}

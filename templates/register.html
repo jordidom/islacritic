@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card">
+    <h2>Crear cuenta</h2>
+    <form method="POST">
+      <input type="text" name="username" placeholder="Nombre de usuario" required>
+      <input type="email" name="email" placeholder="Correo electrónico" required>
+      <input type="password" name="password" placeholder="Contraseña (mín. 6 caracteres)" required>
+      <button type="submit" class="btn btn-primary w-full">Crear cuenta</button>
+    </form>
+    <p class="auth-link">¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a></p>
+  </div>
+</section>
+{% endblock %}

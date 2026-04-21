@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IslaCritic</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="main-header">
+      <div class="container nav">
+        <a href="{{ url_for('index') }}" class="logo">Isla<span>Critic</span></a>
+
+        <nav class="nav-links">
+          <a href="{{ url_for('category_view', category='pelicula') }}">Películas</a>
+          <a href="{{ url_for('category_view', category='libro') }}">Libros</a>
+          <a href="{{ url_for('category_view', category='serie') }}">Series</a>
+          {% if session.get('is_admin') %}
+            <a href="{{ url_for('admin_stats') }}">Estadísticas</a>
+            <a href="{{ url_for('admin_items') }}">Admin contenido</a>
+            <a href="{{ url_for('admin_genres') }}">Admin géneros</a>
+          {% endif %}
+        </nav>
+
+        <div class="nav-user">
+          {% if session.get('user_id') %}
+            <a class="user-pill" href="{{ url_for('profile', username=session.get('username')) }}">
+              {{ session.get('username') }}
+            </a>
+
+            <a class="btn btn-outline notification-btn" href="{{ url_for('notifications') }}">
+              Notificaciones
+              {% if notification_count > 0 %}
+                <span class="notification-badge">{{ notification_count }}</span>
+              {% endif %}
+            </a>
+
+            <a class="btn btn-outline" href="{{ url_for('logout') }}">Salir</a>
+          {% else %}
+            <a class="btn btn-outline" href="{{ url_for('login') }}">Entrar</a>
+            <a class="btn btn-primary" href="{{ url_for('register') }}">Registro</a>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-wrap">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

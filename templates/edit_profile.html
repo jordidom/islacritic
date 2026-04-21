@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-section">
+  <div class="auth-card admin-card">
+    <h2>Editar perfil</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+      <input type="text" name="username" placeholder="Nombre de usuario" required value="{{ user.username }}">
+      <textarea name="bio" rows="5" placeholder="Tu biografía o descripción">{{ user.bio if user.bio else '' }}</textarea>
+
+      <label class="upload-label">Subir avatar</label>
+      <input type="file" name="avatar" accept=".png,.jpg,.jpeg,.webp,.gif">
+
+      {% if user.avatar %}
+        <img src="/{{ user.avatar }}" alt="{{ user.username }}" class="avatar-preview">
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary w-full">Guardar perfil</button>
+    </form>
+
+    <hr class="profile-divider">
+
+    <h3>Cambiar contraseña</h3>
+    <form method="POST" action="{{ url_for('change_password') }}">
+      <input type="password" name="current_password" placeholder="Contraseña actual" required>
+      <input type="password" name="new_password" placeholder="Nueva contraseña" required>
+      <input type="password" name="confirm_password" placeholder="Confirmar nueva contraseña" required>
+      <button type="submit" class="btn btn-primary w-full">Cambiar contraseña</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

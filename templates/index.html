@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-top">
+      <div>
+        <p class="eyebrow">Reseñas de películas, libros y series</p>
+        <h1>Descubre contenido y guarda tus favoritos</h1>
+        <p class="hero-text">
+          Busca, filtra por género, puntúa con estrellas y crea tu lista personal.
+        </p>
+      </div>
+    </div>
+
+    <div class="carousel-card">
+      <div class="carousel-track" id="carouselTrack">
+        {% for item in carousel_items %}
+        <a class="carousel-slide" href="{{ url_for('item_detail', item_id=item.id) }}">
+          <div class="carousel-overlay"></div>
+          {% if item.cover_image %}
+            <img src="/{{ item.cover_image }}" alt="{{ item.title }}">
+          {% else %}
+            <div class="carousel-fallback">IslaCritic</div>
+          {% endif %}
+          <div class="carousel-content">
+            <span class="badge">{{ item.category|capitalize }}</span>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.genre_name or 'Sin género' }} · {{ item.year_release or '—' }}</p>
+            <div class="stars-row">
+              <div class="stars">
+                {% set avg = item.avg_rating or 0 %}
+                {% for i in range(1, 6) %}
+                  <span class="{% if avg >= i %}filled{% endif %}">★</span>
+                {% endfor %}
+              </div>
+              <span>{{ item.avg_rating or 'Sin nota' }} · {{ item.total_reviews }} reseñas</span>
+            </div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+
+      <div class="carousel-controls">
+        <button type="button" class="carousel-btn" id="prevSlide">‹</button>
+        <button type="button" class="carousel-btn" id="nextSlide">›</button>
+      </div>
+    </div>
+
+    <form class="filters-bar" method="GET">
+      <input type="text" name="q" placeholder="Buscar títulos, autores o directores" value="{{ search }}">
+
+      <select name="category">
+        <option value="">Todas las categorías</option>
+        <option value="pelicula" {% if selected_category == 'pelicula' %}selected{% endif %}>Películas</option>
+        <option value="libro" {% if selected_category == 'libro' %}selected{% endif %}>Libros</option>
+        <option value="serie" {% if selected_category == 'serie' %}selected{% endif %}>Series</option>
+      </select>
+
+      <select name="genre_id">
+        <option value="">Todos los géneros</option>
+        {% for genre in genres %}
+          <option value="{{ genre.id }}" {% if selected_genre_id == genre.id|string %}selected{% endif %}>{{ genre.name }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit" class="btn btn-primary">Filtrar</button>
+    </form>
+  </div>
+</section>
+
+<section class="container section">
+  <div class="section-head">
+    <h2>Últimos añadidos</h2>
+    <p>Contenido reciente con reseñas de la comunidad.</p>
+  </div>
+
+  <div class="cards-grid">
+    {% for item in featured_items %}
+      <article class="card app-card">
+        <a href="{{ url_for('item_detail', item_id=item.id) }}" class="card-cover-link">
+          {% if item.cover_image %}
+            <img src="/{{ item.cover_image }}" alt="{{ item.title }}">
+          {% else %}
+            <div class="image-fallback">IslaCritic</div>
+          {% endif %}
+        </a>
+
+        <div class="card-body">
+          <div class="card-top">
+            <span class="badge">{{ item.category|capitalize }}</span>
+            {% if item.genre_name %}
+              <span class="mini-badge">{{ item.genre_name }}</span>
+            {% endif %}
+          </div>
+
+          <h3><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></h3>
+          <p class="meta">{{ item.author_director or 'Autor / Director no indicado' }} · {{ item.year_release or '—' }}</p>
+          <p>{{ item.description[:110] ~ ('...' if item.description and item.description|length > 110 else '') }}</p>
+
+          <div class="rating-block">
+            <div class="stars">
+              {% set avg = item.avg_rating or 0 %}
+              {% for i in range(1, 6) %}
+                <span class="{% if avg >= i %}filled{% endif %}">★</span>
+              {% endfor %}
+            </div>
+            <span class="rating-text">{{ item.avg_rating or 'Sin nota' }} · {{ item.total_reviews }} reseñas</span>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <p>No hay resultados con esos filtros.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

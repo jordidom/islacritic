@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container section">
+  <div class="section-head">
+    <h2>Estadísticas del panel admin</h2>
+    <p>Resumen general de actividad de la plataforma.</p>
+  </div>
+
+  <div class="stats-grid">
+    <article class="stats-box">
+      <span class="stats-label">Usuarios</span>
+      <strong>{{ total_users }}</strong>
+    </article>
+
+    <article class="stats-box">
+      <span class="stats-label">Contenidos</span>
+      <strong>{{ total_items }}</strong>
+    </article>
+
+    <article class="stats-box">
+      <span class="stats-label">Reseñas</span>
+      <strong>{{ total_reviews }}</strong>
+    </article>
+
+    <article class="stats-box">
+      <span class="stats-label">Favoritos</span>
+      <strong>{{ total_favorites }}</strong>
+    </article>
+
+    <article class="stats-box">
+      <span class="stats-label">Likes en reseñas</span>
+      <strong>{{ total_review_likes }}</strong>
+    </article>
+  </div>
+
+  <div class="admin-stats-panels">
+    <div class="profile-panel">
+      <h3>Contenido por categoría</h3>
+      <div class="simple-list">
+        {% for row in items_by_category %}
+          <div class="simple-row">
+            <span>{{ row.category|capitalize }}</span>
+            <strong>{{ row.total }}</strong>
+          </div>
+        {% else %}
+          <p>Sin datos.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="profile-panel">
+      <h3>Top géneros</h3>
+      <div class="simple-list">
+        {% for row in top_genres %}
+          <div class="simple-row">
+            <span>{{ row.genre_name }}</span>
+            <strong>{{ row.total }}</strong>
+          </div>
+        {% else %}
+          <p>Sin datos.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-stats-panels">
+    <div class="profile-panel">
+      <h3>Contenido más reseñado</h3>
+      <div class="table-like-list">
+        {% for row in most_reviewed_items %}
+          <div class="table-like-row">
+            <div>
+              <strong>{{ row.title }}</strong>
+              <p>{{ row.category|capitalize }}</p>
+            </div>
+            <div class="align-right">
+              <strong>{{ row.total_reviews }} reseñas</strong>
+              <p>Nota: {{ row.avg_rating or '—' }}</p>
+            </div>
+          </div>
+        {% else %}
+          <p>Sin datos.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="profile-panel">
+      <h3>Usuarios que más reseñan</h3>
+      <div class="table-like-list">
+        {% for row in top_reviewers %}
+          <div class="table-like-row">
+            <span>{{ row.username }}</span>
+            <strong>{{ row.total_reviews }}</strong>
+          </div>
+        {% else %}
+          <p>Sin datos.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-stats-panels">
+    <div class="profile-panel">
+      <h3>Usuarios con más likes recibidos</h3>
+      <div class="table-like-list">
+        {% for row in most_liked_users %}
+          <div class="table-like-row">
+            <span>{{ row.username }}</span>
+            <strong>❤️ {{ row.total_likes_received }}</strong>
+          </div>
+        {% else %}
+          <p>Sin datos.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

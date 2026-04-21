@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container section">
+  <div class="admin-head">
+    <div>
+      <h1>Panel de géneros</h1>
+      <p>Añade, edita y elimina géneros.</p>
+    </div>
+  </div>
+
+  <div class="admin-genres-grid">
+    <div class="profile-panel">
+      <h2>Añadir género</h2>
+      <form method="POST" action="{{ url_for('admin_add_genre') }}" class="admin-genre-form">
+        <input type="text" name="name" placeholder="Nombre del género" required>
+        <button type="submit" class="btn btn-primary">Guardar género</button>
+      </form>
+    </div>
+
+    <div class="profile-panel">
+      <h2>Lista de géneros</h2>
+
+      <div class="genre-list">
+        {% for genre in genres %}
+          <div class="genre-row">
+            <form method="POST" action="{{ url_for('admin_edit_genre', genre_id=genre.id) }}" class="genre-edit-form">
+              <input type="text" name="name" value="{{ genre.name }}" required>
+              <span class="genre-count">{{ genre.total_items }} usos</span>
+              <button type="submit" class="text-btn">Guardar</button>
+            </form>
+
+            <form method="POST" action="{{ url_for('admin_delete_genre', genre_id=genre.id) }}" class="inline-form">
+              <button type="submit" class="text-btn danger-text">Eliminar</button>
+            </form>
+          </div>
+        {% else %}
+          <p>No hay géneros todavía.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

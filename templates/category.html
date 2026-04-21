@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container section">
+  <div class="section-head">
+    <h2>{{ category_name }}</h2>
+    <p>Explora esta categoría y filtra por género.</p>
+  </div>
+
+  <form class="filters-bar compact" method="GET">
+    <input type="text" name="q" placeholder="Buscar en {{ category_name|lower }}" value="{{ search }}">
+
+    <select name="genre_id">
+      <option value="">Todos los géneros</option>
+      {% for genre in genres %}
+        <option value="{{ genre.id }}" {% if selected_genre_id == genre.id|string %}selected{% endif %}>{{ genre.name }}</option>
+      {% endfor %}
+    </select>
+
+    <button type="submit" class="btn btn-primary">Filtrar</button>
+  </form>
+
+  <div class="cards-grid">
+    {% for item in items %}
+      <article class="card app-card">
+        <a href="{{ url_for('item_detail', item_id=item.id) }}" class="card-cover-link">
+          {% if item.cover_image %}
+            <img src="/{{ item.cover_image }}" alt="{{ item.title }}">
+          {% else %}
+            <div class="image-fallback">IslaCritic</div>
+          {% endif %}
+        </a>
+
+        <div class="card-body">
+          <div class="card-top">
+            <span class="badge">{{ item.category|capitalize }}</span>
+            {% if item.genre_name %}
+              <span class="mini-badge">{{ item.genre_name }}</span>
+            {% endif %}
+          </div>
+
+          <h3><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></h3>
+          <p class="meta">{{ item.author_director or 'Autor / Director no indicado' }} · {{ item.year_release or '—' }}</p>
+
+          <div class="rating-block">
+            <div class="stars">
+              {% set avg = item.avg_rating or 0 %}
+              {% for i in range(1, 6) %}
+                <span class="{% if avg >= i %}filled{% endif %}">★</span>
+              {% endfor %}
+            </div>
+            <span class="rating-text">{{ item.avg_rating or 'Sin nota' }} · {{ item.total_reviews }} reseñas</span>
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <p>No hay contenido en esta categoría todavía.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

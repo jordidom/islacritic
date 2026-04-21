@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container section">
+  <div class="admin-head">
+    <div>
+      <h1>Panel admin</h1>
+      <p>Gestiona películas, libros y series.</p>
+    </div>
+    <a href="{{ url_for('admin_add_item') }}" class="btn btn-primary">Añadir contenido</a>
+  </div>
+
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Título</th>
+          <th>Categoría</th>
+          <th>Género</th>
+          <th>Año</th>
+          <th>Nota</th>
+          <th>Reseñas</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.id }}</td>
+          <td>{{ item.title }}</td>
+          <td>{{ item.category|capitalize }}</td>
+          <td>{{ item.genre_name or '—' }}</td>
+          <td>{{ item.year_release or '—' }}</td>
+          <td>{{ item.avg_rating or '—' }}</td>
+          <td>{{ item.total_reviews }}</td>
+          <td class="actions-cell">
+            <a href="{{ url_for('item_detail', item_id=item.id) }}" class="text-btn">Ver</a>
+            <a href="{{ url_for('admin_edit_item', item_id=item.id) }}" class="text-btn">Editar</a>
+            <form method="POST" action="{{ url_for('admin_delete_item', item_id=item.id) }}" class="inline-form">
+              <button type="submit" class="text-btn danger-text">Borrar</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8">Todavía no hay contenido.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

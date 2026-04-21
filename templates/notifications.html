@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container section">
+  <div class="section-head">
+    <h2>Notificaciones</h2>
+    <p>Aquí verás cuando alguien interactúe con tus reseñas.</p>
+  </div>
+
+  <div class="notifications-list">
+    {% for notification in notifications %}
+      <a
+        class="notification-card-link"
+        href="{% if notification.related_item_id and notification.related_review_id %}{{ url_for('item_detail', item_id=notification.related_item_id) }}#review-{{ notification.related_review_id }}{% else %}#{% endif %}"
+      >
+        <article class="notification-card {% if not notification.is_read %}unread{% endif %}">
+          <div class="notification-top">
+            <strong>{{ notification.content }}</strong>
+            <small>{{ notification.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+          </div>
+        </article>
+      </a>
+    {% else %}
+      <div class="empty-card">
+        <p>No tienes notificaciones todavía.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

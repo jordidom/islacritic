@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="container detail-section">
+  <div class="detail-grid">
+    <div class="detail-cover">
+      {% if item.cover_image %}
+        <img src="/{{ item.cover_image }}" alt="{{ item.title }}">
+      {% else %}
+        <div class="detail-fallback">IslaCritic</div>
+      {% endif %}
+    </div>
+
+    <div class="detail-info">
+      <div class="detail-badges">
+        <span class="badge">{{ item.category|capitalize }}</span>
+        {% if item.genre_name %}
+          <span class="mini-badge">{{ item.genre_name }}</span>
+        {% endif %}
+      </div>
+
+      <h1>{{ item.title }}</h1>
+      <p class="meta big">{{ item.author_director or 'Autor / Director no indicado' }} · {{ item.year_release or '—' }}</p>
+
+      <div class="rating-block large">
+        <div class="stars">
+          {% set avg = item.avg_rating or 0 %}
+          {% for i in range(1, 6) %}
+            <span class="{% if avg >= i %}filled{% endif %}">★</span>
+          {% endfor %}
+        </div>
+        <span class="rating-text">{{ item.avg_rating or 'Sin nota' }} · {{ item.total_reviews }} reseñas</span>
+      </div>
+
+      <p class="detail-description">{{ item.description }}</p>
+
+      {% if session.get('user_id') %}
+      <form method="POST" action="{{ url_for('toggle_favorite', item_id=item.id) }}">
+        <button type="submit" class="btn {% if is_favorite %}btn-soft{% else %}btn-primary{% endif %}">
+          {% if is_favorite %}Quitar de favoritos{% else %}Añadir a favoritos{% endif %}
+        </button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="reviews-layout">
+    <div class="review-form-card">
+      <h2>{% if user_review %}Editar tu reseña{% else %}Deja tu reseña{% endif %}</h2>
+
+      {% if session.get('user_id') %}
+      <form method="POST">
+        <label>Puntuación</label>
+        <select name="rating" required>
+          <option value="">Selecciona una nota</option>
+          {% for i in range(1, 6) %}
+            <option value="{{ i }}" {% if user_review and user_review.rating == i %}selected{% endif %}>{{ i }} estrella{% if i != 1 %}s{% endif %}</option>
+          {% endfor %}
+        </select>
+
+        <label>Comentario</label>
+        <textarea name="comment" rows="6" placeholder="Escribe tu opinión...">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+
+        <button type="submit" class="btn btn-primary">
+          {% if user_review %}Actualizar reseña{% else %}Publicar reseña{% endif %}
+        </button>
+      </form>
+
+      {% if user_review %}
+      <form method="POST" action="{{ url_for('delete_review', review_id=user_review.id) }}" class="delete-form">
+        <button type="submit" class="btn btn-danger">Borrar mi reseña</button>
+      </form>
+      {% endif %}
+      {% else %}
+      <p>Debes <a href="{{ url_for('login') }}">iniciar sesión</a> para dejar una reseña.</p>
+      {% endif %}
+    </div>
+
+    <div class="reviews-list-card">
+      <h2>Reseñas de la comunidad</h2>
+
+      {% for review in reviews %}
+        <article class="review-item" id="review-{{ review.id }}">
+          <div class="review-top">
+            <div class="review-user-block">
+              {% if review.avatar %}
+                <img src="/{{ review.avatar }}" alt="{{ review.username }}" class="review-avatar">
+              {% else %}
+                <div class="review-avatar review-avatar-fallback">{{ review.username[0]|upper }}</div>
+              {% endif %}
+
+              <div>
+                <strong><a href="{{ url_for('profile', username=review.username) }}">{{ review.username }}</a></strong>
+                <div class="stars small">
+                  {% for i in range(1, 6) %}
+                    <span class="{% if review.rating >= i %}filled{% endif %}">★</span>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <small>{{ review.updated_at.strftime('%d/%m/%Y %H:%M') }}</small>
+          </div>
+
+          <p>{{ review.comment or 'Sin comentario escrito.' }}</p>
+
+          <div class="review-actions">
+            {% if session.get('user_id') and session.get('user_id') != review.user_id %}
+            <form method="POST" action="{{ url_for('toggle_review_like', review_id=review.id) }}" class="inline-form">
+              <button type="submit" class="text-btn">
+                {% if review.id in liked_review_ids %}Quitar like{% else %}Me gusta{% endif %}
+              </button>
+            </form>
+            {% endif %}
+
+            <span class="like-count">❤️ {{ review.likes_count }}</span>
+
+            {% if session.get('user_id') == review.user_id or session.get('is_admin') %}
+            <form method="POST" action="{{ url_for('delete_review', review_id=review.id) }}" class="inline-form">
+              <button type="submit" class="text-btn">Eliminar</button>
+            </form>
+            {% endif %}
+          </div>
+        </article>
+      {% else %}
+        <p>Todavía no hay reseñas. Sé el primero en comentar.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
